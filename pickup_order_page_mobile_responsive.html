@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickup Order — UI Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f3f3;color:#171717;font-family:Arial,Helvetica,sans-serif}
+.phone{width:min(100%,720px);min-height:100vh;margin:auto;background:#fff;position:relative;overflow:hidden;padding-bottom:145px}
+.map{height:105px;background:linear-gradient(135deg,#e9e5df 0 22%,#b7dff0 22% 40%,#eee 40% 57%,#9fdc9a 57% 78%,#e7e4df 78%);position:relative;color:#555;padding:8px 22px;font-size:15px}
+.map:after{content:"";position:absolute;left:42%;top:0;width:2px;height:100%;background:#fff;transform:rotate(35deg)}
+.sheet{margin-top:-14px;border-radius:28px 28px 0 0;background:white;position:relative;z-index:1}
+.handle{width:64px;height:7px;background:#888;border-radius:9px;margin:14px auto 25px}
+.top{padding:0 32px 22px;border-bottom:1px solid #ddd}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(22px,4.3vw,36px);line-height:1.2;margin:0 0 7px;font-weight:700}
+.sub{font-size:clamp(17px,3.5vw,28px);color:#333}
+.actions{display:flex;gap:10px}.circle{width:70px;height:70px;border:3px solid #f9e0eb;border-radius:50%;display:grid;place-items:center;color:#ed2784;font-size:28px;flex-shrink:0}
+.address{font-size:clamp(18px,3.6vw,29px);line-height:1.55;margin-top:25px}
+.company{padding:30px 32px;border-bottom:1px solid #ddd;color:#555;font-size:clamp(18px,3.4vw,27px)}
+.order{padding:32px;border-bottom:1px solid #ddd}
+.ready{display:inline-block;background:#d8f9df;color:#087c24;font-weight:bold;font-size:22px;padding:12px 24px;border-radius:15px;margin-bottom:16px}
+.number{border:3px solid #f8dfeb;border-radius:15px;padding:22px 27px;display:inline-flex;align-items:center;gap:20px;font-size:clamp(38px,8vw,64px);font-weight:800}
+.expand{color:#cf1268;font-size:24px}
+.orderid{font-size:clamp(18px,3.6vw,28px);font-weight:bold;line-height:1.5;margin-top:18px}
+.items{display:flex;justify-content:flex-end;align-items:center;gap:20px;color:#c91367;font-size:24px;font-weight:bold;margin-top:48px}
+.feedback{margin:32px;border:2px solid #bbb;border-radius:20px;padding:32px 16px;text-align:center;font-size:clamp(18px,3.3vw,27px);color:#222}
+.faces{display:flex;justify-content:center;gap:45px;margin-top:30px}.face{width:92px;height:92px;border-radius:50%;background:#eee;border:3px solid #ddd;display:grid;place-items:center;font-size:44px;color:#888}
+.footer{position:absolute;bottom:0;left:0;right:0;padding:32px;background:white;border-top:1px solid #ddd}
+.confirm{height:112px;width:100%;border:0;border-radius:60px;background:#171717;color:white;font-size:clamp(22px,4vw,34px);font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.confirm:disabled{background:#444;cursor:default}
+.spinner{width:42px;height:42px;border:7px solid transparent;border-bottom-color:white;border-left-color:white;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.04);display:none;align-items:flex-start;justify-content:center;padding:95px 22px 20px;z-index:10}
+.popup{width:min(100%,660px);min-height:390px;border-radius:38px;background:#fff;box-shadow:0 8px 25px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center}
+.bag{height:112px;line-height:1;color:#ed1680;margin-bottom:36px;filter:drop-shadow(2px 4px 1px #ddd);display:flex;align-items:center;justify-content:center}
+.popup h2{font-size:clamp(30px,5.5vw,48px);margin:0;font-weight:800}
+@media(max-width:480px){.top,.company,.order{padding-left:22px;padding-right:22px}.actions .circle{width:58px;height:58px}.feedback{margin:22px}.footer{padding:24px 22px}.confirm{height:92px}.popup{min-height:370px}.overlay{padding-top:90px}}
+
+/* Additional responsive behavior for phones and tablets */
+.phone{width:100%;max-width:720px;min-height:100svh;padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+.footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.overlay{padding:clamp(18px, 8vh, 95px) 14px 20px;overflow-y:auto}
+.popup{width:100%;max-width:660px;min-height:clamp(280px, 48vh, 390px);border-radius:clamp(24px, 5vw, 38px);padding:clamp(24px, 6vw, 40px) 18px}
+.popup h2{font-size:clamp(28px, 7vw, 48px);line-height:1.15}
+.bag{margin-bottom:clamp(20px, 5vh, 36px)}
+.address{overflow-wrap:anywhere}
+@media(max-width:360px){
+  .top,.company,.order{padding-left:16px;padding-right:16px}
+  .head{align-items:flex-start}
+  .actions{gap:6px}
+  .actions .circle{width:46px;height:46px;font-size:22px;border-width:2px}
+  .sub{font-size:16px}
+  .address{font-size:17px;line-height:1.4}
+  .number{font-size:38px;padding:16px 18px;gap:12px}
+  .orderid{font-size:17px}
+  .items{font-size:20px;margin-top:28px}
+  .feedback{margin:16px;padding:24px 12px}
+  .faces{gap:24px}
+  .face{width:70px;height:70px;font-size:34px}
+  .footer{padding:18px 16px}
+  .confirm{height:76px;font-size:22px}
+  .popup{min-height:260px}
+  .bag svg{width:88px;height:88px}
+}
+@media(max-height:560px){
+  .overlay{padding-top:12px;align-items:center}
+  .popup{min-height:240px}
+  .bag{height:84px;margin-bottom:16px}
+  .bag svg{width:84px;height:84px}
+}
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="map">6:23 ▣　　📍　▣　4G　▰<div style="text-align:center;font-size:22px;letter-spacing:3px;margin-top:8px">SIKANDARABAD</div></div>
+  <main class="sheet">
+    <div class="handle"></div>
+    <section class="top">
+      <div class="head"><div><h1>Burger Lab DHA/Clifton</h1><div class="sub">Arrive soon · 1 order</div></div><div class="actions"><div class="circle">☎</div><div class="circle">▤</div></div></div>
+      <div class="address">29 c, khyanan-e-seher, Phase-6, DHA, Karachi Plot no. 13/C, Shop no. 1, Badar commercial, street # 10, Phase-5, DHA, Ka...</div>
+    </section>
+    <div class="company">Company: Burger Lab DHA/Clifton</div>
+    <section class="order">
+      <div class="ready">Ready</div><br>
+      <div class="number">#9833 <span class="expand">↗</span></div>
+      <div class="orderid">s4pe-2652-jg8s - #9833 - Mazher Mahmood</div>
+      <div class="items">1 item　⌄</div>
+    </section>
+    <div class="feedback">How is the pick up experience?<div class="faces"><div class="face">☹</div><div class="face">☻</div></div></div>
+  </main>
+  <div class="footer"><button class="confirm" id="confirm"><span id="buttonText">Confirm pickup</span></button></div>
+</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Order picked up confirmation">
+  <div class="popup">
+    <div class="bag" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="112" height="112">
+        <path d="M43 29 L43 17 Q43 12 48 12 L72 12 Q77 12 77 17 L77 29" fill="none" stroke="#f21b83" stroke-width="7" stroke-linecap="round"/>
+        <path d="M25 31 Q25 26 31 26 L89 26 Q95 26 96 32 L105 99 Q106 105 99 106 L20 106 Q14 105 15 99 Z" fill="#ed1680"/>
+        <path d="M83 28 L98 31 L107 99 Q108 105 101 106 L82 106 Z" fill="#c90e63"/>
+        <path d="M17 99 L25 31" stroke="#f84a9d" stroke-width="3" opacity=".7"/>
+        <path d="M8 40 l3 -6 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3z" fill="#c9b36a"/>
+        <path d="M4 56 l2 -4 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2z" fill="#c9b36a"/>
+      </svg>
+    </div><h2>Order picked up!</h2>
+  </div>
+</div>
+<script>
+const button=document.getElementById('confirm'), overlay=document.getElementById('overlay'), buttonText=document.getElementById('buttonText');
+button.addEventListener('click',()=>{
+  if(button.disabled)return;
+  button.disabled=true; buttonText.innerHTML='<span class="spinner" aria-label="Loading"></span>';
+  setTimeout(()=>{overlay.style.display='flex';},1100);
+  setTimeout(()=>{overlay.style.display='none';buttonText.textContent='Picked up';button.style.background='#168a36';},3100);
+});
+</script>
+</body>
+</html>
