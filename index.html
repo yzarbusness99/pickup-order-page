@@ -69,23 +69,44 @@ h1{font-size:clamp(22px,4.3vw,36px);line-height:1.2;margin:0 0 7px;font-weight:7
   .bag svg{width:84px;height:84px}
 }
 
+
+/* Editable fields and refined sizing */
+.map{height:105px;padding:0;overflow:hidden;background:#e8e8e8}
+.map .status{position:absolute;z-index:2;left:12px;top:5px;background:#ffffffc9;border-radius:8px;padding:3px 7px;font-size:12px}
+.map iframe{width:100%;height:100%;border:0;display:block}
+.map-label{position:absolute;z-index:2;right:10px;bottom:7px;background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;letter-spacing:1px;color:#333;box-shadow:0 1px 4px #0002}
+[data-editable]{outline:none;border-radius:4px;cursor:text}
+[data-editable]:focus{outline:2px dashed #ed2784;outline-offset:3px;background:#fff6fa}
+.number [data-editable]{display:inline-block;min-width:2ch}
+.items select{font-size:18px;font-weight:bold;color:#c91367;border:1px solid #f2c5d9;border-radius:8px;background:#fff;padding:4px 6px;max-width:75px}
+.items #itemLabel{font-size:18px;color:#c91367}
+h1{font-size:clamp(21px,4vw,32px)}
+.sub{font-size:clamp(16px,3.2vw,24px)}
+.address{font-size:clamp(17px,3.3vw,26px);line-height:1.45}
+.company{font-size:clamp(17px,3.2vw,24px);padding-top:26px;padding-bottom:26px}
+.order{padding-top:28px;padding-bottom:28px}
+.number{font-size:clamp(36px,7.2vw,58px);padding:18px 24px}
+.orderid{font-size:clamp(17px,3.3vw,25px);margin-top:15px}
+.items{margin-top:36px;gap:10px}
+@media(max-width:360px){.items select{font-size:16px}.items #itemLabel{font-size:16px}}
+
 </style>
 </head>
 <body>
 <div class="phone">
-  <div class="map">6:23 ▣　　📍　▣　4G　▰<div style="text-align:center;font-size:22px;letter-spacing:3px;margin-top:8px">SIKANDARABAD</div></div>
+  <div class="map"><div class="status">6:23 ▣　　📍　▣　4G　▰</div><iframe title="DHA Karachi map" src="https://maps.google.com/maps?q=DHA%20Karachi%20Pakistan&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe><div class="map-label">DHA KARACHI</div></div>
   <main class="sheet">
     <div class="handle"></div>
     <section class="top">
-      <div class="head"><div><h1>Burger Lab DHA/Clifton</h1><div class="sub">Arrive soon · 1 order</div></div><div class="actions"><div class="circle">☎</div><div class="circle">▤</div></div></div>
+      <div class="head"><div><h1 contenteditable="true" data-editable="storeTitle" spellcheck="false">Burger Lab DHA/Clifton</h1><div class="sub" contenteditable="true" data-editable="arrivalText" spellcheck="false">Arrive soon · 1 order</div></div><div class="actions"><div class="circle">☎</div><div class="circle">▤</div></div></div>
       <div class="address">29 c, khyanan-e-seher, Phase-6, DHA, Karachi Plot no. 13/C, Shop no. 1, Badar commercial, street # 10, Phase-5, DHA, Ka...</div>
     </section>
-    <div class="company">Company: Burger Lab DHA/Clifton</div>
+    <div class="company">Company: <span contenteditable="true" data-editable="companyName" spellcheck="false">Burger Lab DHA/Clifton</span></div>
     <section class="order">
       <div class="ready">Ready</div><br>
-      <div class="number">#9833 <span class="expand">↗</span></div>
-      <div class="orderid">s4pe-2652-jg8s - #9833 - Mazher Mahmood</div>
-      <div class="items">1 item　⌄</div>
+      <div class="number"><span contenteditable="true" data-editable="orderCode" spellcheck="false">#9833</span> <span class="expand">↗</span></div>
+      <div class="orderid"><span contenteditable="true" data-editable="orderReference" spellcheck="false">s4pe-2652-jg8s - #9833</span> - <span contenteditable="true" data-editable="customerName" spellcheck="false">Mazher Mahmood</span></div>
+      <div class="items"><label for="itemCount" style="font-size:15px;color:#555;font-weight:normal">Items</label><select id="itemCount" aria-label="Item quantity"></select><span id="itemLabel">1 item</span>　⌄</div>
     </section>
     <div class="feedback">How is the pick up experience?<div class="faces"><div class="face">☹</div><div class="face">☻</div></div></div>
   </main>
@@ -107,6 +128,20 @@ h1{font-size:clamp(22px,4.3vw,36px);line-height:1.2;margin:0 0 7px;font-weight:7
 </div>
 <script>
 const button=document.getElementById('confirm'), overlay=document.getElementById('overlay'), buttonText=document.getElementById('buttonText');
+const editableFields=[...document.querySelectorAll('[data-editable]')];
+const itemCount=document.getElementById('itemCount'), itemLabel=document.getElementById('itemLabel');
+for(let i=1;i<=10;i++){const opt=document.createElement('option');opt.value=String(i);opt.textContent=String(i);itemCount.appendChild(opt);}
+function refreshItemLabel(){const n=Number(itemCount.value)||1;itemLabel.textContent=n===1?'1 item':n+' items';}
+try{
+  editableFields.forEach(el=>{const saved=localStorage.getItem('pickup-edit-'+el.dataset.editable);if(saved!==null)el.textContent=saved;});
+  const savedCount=localStorage.getItem('pickup-item-count');if(savedCount)itemCount.value=savedCount;
+}catch(e){}
+refreshItemLabel();
+editableFields.forEach(el=>{
+  el.addEventListener('input',()=>{try{localStorage.setItem('pickup-edit-'+el.dataset.editable,el.textContent.trim());}catch(e){}});
+  el.addEventListener('blur',()=>{el.textContent=el.textContent.trim();});
+});
+itemCount.addEventListener('change',()=>{refreshItemLabel();try{localStorage.setItem('pickup-item-count',itemCount.value);}catch(e){}});
 button.addEventListener('click',()=>{
   if(button.disabled)return;
   button.disabled=true; buttonText.innerHTML='<span class="spinner" aria-label="Loading"></span>';
